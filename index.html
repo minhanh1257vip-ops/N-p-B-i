@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bí Mật Của Silicat — Hóa Học 9</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Exo+2:ital,wght@0,200;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#00d2ff;--blue2:#0099cc;--blue-glow:rgba(0,210,255,.55);--blue-dim:rgba(0,210,255,.12);
+  --gold:#ffd700;--gold2:#ffaa00;--gold-glow:rgba(255,215,0,.5);--gold-dim:rgba(255,215,0,.12);
+  --green:#00ff88;--green-glow:rgba(0,255,136,.4);--green-dim:rgba(0,255,136,.1);
+  --red:#ff4400;--orange:#ff8800;--purple:#cc44ff;
+  --carbon:#0a0a0c;--carbon2:#0d0d14;--carbon3:#111122;
+  --glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.08);
+  --border:rgba(0,210,255,.22);--border2:rgba(0,210,255,.45);
+  --text:#e8f4ff;--text2:rgba(232,244,255,.65);--text3:rgba(232,244,255,.35);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--carbon);color:var(--text);font-family:'Rajdhani',sans-serif;cursor:none}
+
+/* CURSOR */
+#cursor{position:fixed;width:20px;height:20px;border:1.5px solid var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .12s,border-color .2s,width .2s,height .2s;mix-blend-mode:screen}
+#cursor-dot{position:fixed;width:4px;height:4px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cursor.hover{transform:translate(-50%,-50%) scale(2.4);border-color:var(--gold)}
+#cursor.click-burst{transform:translate(-50%,-50%) scale(3.5);opacity:0;transition:transform .3s,opacity .3s}
+
+/* BG CANVAS */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,210,255,.016) 2px,rgba(0,210,255,.016) 4px)}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,5,.9) 100%)}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.screen.active{opacity:1;pointer-events:all}
+
+/* ══ CINEMATIC BARS ══ */
+#cinema-top,#cinema-bot{position:fixed;left:0;right:0;height:0;background:#000;z-index:500;transition:height .6s cubic-bezier(.77,0,.18,1)}
+#cinema-top{top:0}
+#cinema-bot{bottom:0}
+body.cinema #cinema-top,body.cinema #cinema-bot{height:70px}
+
+/* ══════ INTRO ══════ */
+#s-intro{flex-direction:column;gap:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,80,160,.3) 0%,transparent 65%)}
+.intro-eyebrow{font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.5em;color:var(--blue);text-transform:uppercase;opacity:.8;margin-bottom:20px;animation:fadeSlideUp .8s .2s both}
+.intro-title{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,8vw,6rem);font-weight:900;line-height:1;text-align:center;background:linear-gradient(135deg,#fff 0%,var(--blue) 35%,var(--gold) 65%,#fff 100%);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite,fadeSlideUp .9s .3s both;filter:drop-shadow(0 0 40px var(--blue-glow))}
+.intro-sub{font-family:'Exo 2',sans-serif;font-size:clamp(.85rem,2vw,1.15rem);letter-spacing:.25em;color:var(--text2);text-align:center;margin-top:14px;animation:fadeSlideUp .9s .5s both}
+.intro-divider{width:280px;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--gold),transparent);margin:28px auto;animation:expandWidth .8s .6s both}
+.intro-pills{display:flex;gap:20px;justify-content:center;margin-bottom:36px;animation:fadeSlideUp .9s .7s both;flex-wrap:wrap}
+.pill{padding:7px 20px;border-radius:30px;border:1px solid var(--border);background:var(--blue-dim);font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--blue);letter-spacing:.15em;backdrop-filter:blur(10px);animation:pulseGlow 2.5s ease-in-out infinite}
+.pill:nth-child(2){animation-delay:.4s;border-color:rgba(255,215,0,.3);background:var(--gold-dim);color:var(--gold)}
+.pill:nth-child(3){animation-delay:.8s}
+.intro-btn{animation:fadeSlideUp .9s .9s both}
+
+/* ══════ CHOICE SCREEN ══════ */
+#s-choice{flex-direction:column;gap:36px;background:radial-gradient(ellipse at 50% 50%,rgba(0,60,120,.2) 0%,transparent 65%)}
+.choice-header{text-align:center;animation:fadeSlideUp .7s .1s both}
+.choice-label{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.choice-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3.5vw,2rem);font-weight:900;background:linear-gradient(90deg,var(--blue),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.choice-cards{display:flex;gap:clamp(24px,4vw,56px);flex-wrap:wrap;justify-content:center}
+.holo-card{position:relative;width:clamp(250px,27vw,330px);border-radius:26px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(28px) saturate(1.6);cursor:pointer;overflow:hidden;transform-style:preserve-3d;transition:box-shadow .3s;animation:fadeSlideUp .8s both}
+.holo-card:nth-child(2){animation-delay:.15s}
+.holo-card::before{content:'';position:absolute;inset:0;border-radius:26px;background:linear-gradient(135deg,rgba(0,210,255,.09) 0%,transparent 40%,rgba(255,215,0,.09) 100%);opacity:0;transition:opacity .3s;pointer-events:none}
+.holo-card:hover::before{opacity:1}
+.holo-card:hover{box-shadow:0 0 60px var(--blue-glow),0 0 120px rgba(0,210,255,.12),inset 0 0 35px rgba(0,210,255,.04)}
+.card-scanlines{position:absolute;inset:0;border-radius:26px;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,210,255,.02) 3px,rgba(0,210,255,.02) 4px)}
+.card-glow-top{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 10%,var(--blue) 50%,transparent 90%);opacity:0;transition:opacity .3s}
+.holo-card:hover .card-glow-top{opacity:1}
+.card-scene{height:190px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-scene-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,rgba(0,210,255,.09) 0%,transparent 70%)}
+.card-body{padding:0 24px 26px}
+.card-formula{font-family:'Orbitron',sans-serif;font-size:1.7rem;font-weight:900;color:var(--blue);text-shadow:0 0 22px var(--blue-glow);letter-spacing:.04em}
+.card-name{font-family:'Exo 2',sans-serif;font-size:1.05rem;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin:4px 0 10px}
+.card-desc{font-size:.82rem;color:var(--text2);line-height:1.75;margin-bottom:20px}
+.card-cta{width:100%;padding:12px;border-radius:14px;border:1px solid var(--blue);background:var(--blue-dim);color:var(--blue);font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.2em;cursor:pointer;transition:all .25s;text-transform:uppercase}
+.card-cta:hover{background:var(--blue);color:var(--carbon);box-shadow:0 0 28px var(--blue-glow)}
+
+/* ══════ LAB SCREEN ══════ */
+#s-lab{flex-direction:column;gap:0;padding:18px 20px;background:radial-gradient(ellipse at 20% 80%,rgba(0,40,80,.3) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(0,80,40,.15) 0%,transparent 50%)}
+.lab-hud{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.lab-title{font-family:'Orbitron',sans-serif;font-size:clamp(.7rem,1.8vw,1rem);font-weight:700;color:var(--gold);letter-spacing:.1em;text-shadow:0 0 15px var(--gold-glow)}
+.hud-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.progress-steps{display:flex;gap:8px;align-items:center}
+.step-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--border2);background:transparent;transition:all .4s;position:relative}
+.step-dot.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 14px var(--gold-glow)}
+.step-dot.filled::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.48rem;color:var(--carbon)}
+.temp-system{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.temp-header{display:flex;align-items:center;gap:10px}
+.temp-deg{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:900;color:var(--blue);transition:color .5s;text-shadow:0 0 12px currentColor}
+.temp-bar-track{width:220px;height:12px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid var(--border);overflow:hidden;position:relative}
+.temp-bar-fill{height:100%;border-radius:8px;width:0%;background:linear-gradient(90deg,var(--blue) 0%,#00aaff 25%,var(--orange) 65%,var(--red) 100%);transition:width .9s cubic-bezier(.25,.46,.45,.94);box-shadow:0 0 15px rgba(255,100,0,.4);position:relative;overflow:hidden}
+.temp-bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.28) 50%,transparent 100%);animation:scanMove 1.5s linear infinite}
+.temp-markers{display:flex;justify-content:space-between;padding:0 2px;margin-top:3px}
+.temp-marker{font-family:'Orbitron',sans-serif;font-size:.5rem;color:var(--text3)}
+.lab-main{display:flex;gap:clamp(14px,2.5vw,28px);width:100%;max-width:1100px;flex:1;min-height:0;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.furnace-panel{flex:0 0 auto;width:clamp(190px,21vw,270px);border-radius:22px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(22px);padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.furnace-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),var(--gold),transparent)}
+.furnace-title{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:.25em;color:var(--text3);text-align:center;text-transform:uppercase}
+.furnace-visual{aspect-ratio:1;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(0,210,255,.15);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.furnace-inner-glow{position:absolute;inset:0;border-radius:16px;transition:background 1s}
+.furnace-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.f-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--orange);opacity:0;animation:sparkFloat 2s ease-out infinite}
+.furnace-svg-wrap{position:relative;z-index:2;width:85%;height:85%;display:flex;align-items:center;justify-content:center}
+.furnace-reaction{font-size:.73rem;color:var(--text2);text-align:center;line-height:1.75;font-family:'Exo 2',sans-serif}
+.furnace-reaction .eq{font-family:'Orbitron',sans-serif;font-size:.68rem;color:var(--blue);display:block;padding:7px;background:var(--blue-dim);border-radius:8px;margin:5px 0;letter-spacing:.04em}
+.furnace-reaction .eq.gold{color:var(--gold);background:var(--gold-dim)}
+.selected-log{display:flex;flex-direction:column;gap:5px;min-height:36px}
+.log-item{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);font-size:.7rem;color:var(--gold);font-family:'Exo 2',sans-serif;animation:fadeSlideLeft .3s ease}
+.log-item .log-formula{font-family:'Orbitron',sans-serif;font-size:.63rem}
+.shelf-panel{flex:1;min-width:280px;border-radius:22px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(22px);padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.shelf-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--blue),transparent)}
+.shelf-title{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:.25em;color:var(--text3);text-align:center;text-transform:uppercase}
+.shelf-hint{text-align:center;font-size:.77rem;color:var(--text2);line-height:1.65}
+.shelf-hint strong{color:var(--gold);font-family:'Orbitron',sans-serif}
+.ingredients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}
+.ing-item{position:relative;border-radius:16px;border:1px solid rgba(0,210,255,.18);background:linear-gradient(145deg,rgba(20,30,50,.9),rgba(10,15,30,.95));padding:14px 10px 11px;text-align:center;cursor:pointer;overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .18s;transform-style:preserve-3d}
+.ing-item:hover{border-color:var(--blue);transform:translateY(-7px) rotateX(6deg) rotateY(-4deg);box-shadow:0 22px 55px rgba(0,0,0,.65),0 0 35px var(--blue-glow),inset 0 0 22px rgba(0,210,255,.06)}
+.ing-item.selected{border-color:var(--gold);background:linear-gradient(145deg,rgba(40,30,0,.9),rgba(20,15,0,.95));box-shadow:0 0 35px var(--gold-glow),0 0 70px rgba(255,215,0,.12),inset 0 0 22px rgba(255,215,0,.08);cursor:default;transform:none}
+.ing-item.wrong{border-color:#ff4040;animation:shake .4s ease;box-shadow:0 0 22px rgba(255,64,64,.5);cursor:default;opacity:.4}
+.ing-item.correct-flash{animation:correctPop .55s ease}
+.ing-scene{width:78px;height:78px;margin:0 auto 9px;display:flex;align-items:center;justify-content:center}
+.ing-scene svg{width:100%;height:100%;overflow:visible}
+.ing-formula{font-family:'Orbitron',sans-serif;font-size:.78rem;font-weight:900;color:var(--blue);text-shadow:0 0 10px var(--blue-glow);letter-spacing:.04em}
+.ing-item.selected .ing-formula{color:var(--gold);text-shadow:0 0 10px var(--gold-glow)}
+.ing-name{font-size:.68rem;color:var(--text2);margin-top:3px;letter-spacing:.04em}
+.ing-state{font-size:.58rem;color:var(--text3);margin-top:2px}
+.ing-glow-ring{position:absolute;inset:-2px;border-radius:17px;border:1px solid var(--gold);opacity:0;transition:opacity .3s;pointer-events:none}
+.ing-item.selected .ing-glow-ring{opacity:1;animation:ringPulse 1.5s ease-in-out infinite}
+.ing-check{position:absolute;top:7px;right:7px;width:17px;height:17px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.55rem;opacity:0;transform:scale(0);transition:all .3s;z-index:10}
+.ing-item.selected .ing-check{opacity:1;transform:scale(1)}
+.ing-wrong-x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;opacity:0;pointer-events:none;border-radius:16px;background:rgba(255,50,50,.15)}
+.ing-item.wrong .ing-wrong-x{opacity:1}
+
+/* ══════ WIN OVERLAY ══════ */
+#win-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:rgba(0,0,8,.88);backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .7s}
+#win-overlay.show{opacity:1;pointer-events:all}
+.win-burst{font-size:5rem;animation:floatBounce 1.2s ease-in-out infinite}
+.win-h1{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,4vw,2.6rem);font-weight:900;background:linear-gradient(135deg,var(--gold),var(--blue),var(--gold));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 2s linear infinite;text-align:center}
+.win-reaction{font-family:'Orbitron',sans-serif;font-size:clamp(.72rem,1.6vw,.95rem);color:var(--blue);background:var(--blue-dim);border:1px solid var(--border2);padding:12px 26px;border-radius:14px;letter-spacing:.07em;text-align:center;max-width:600px;line-height:1.85}
+.win-msg{font-size:.86rem;color:var(--text2);text-align:center;max-width:450px;line-height:1.7}
+.win-btn{padding:14px 50px;border-radius:30px;border:none;background:linear-gradient(135deg,var(--blue),#0066aa);color:#fff;font-family:'Orbitron',sans-serif;font-size:.82rem;letter-spacing:.15em;cursor:pointer;box-shadow:0 0 42px var(--blue-glow);transition:transform .2s,box-shadow .2s}
+.win-btn:hover{transform:scale(1.08);box-shadow:0 0 65px var(--blue-glow)}
+
+/* ══════════════════════════════════════════
+   MINIGAME SCREEN
+══════════════════════════════════════════ */
+#s-minigame{flex-direction:column;gap:0;padding:0;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 20%,rgba(0,60,140,.2) 0%,transparent 50%),
+             radial-gradient(ellipse at 70% 80%,rgba(100,40,0,.15) 0%,transparent 50%)}
+
+.mg-wrapper{width:100%;height:100%;display:flex;flex-direction:column;padding:20px 28px;gap:0}
+.mg-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-shrink:0}
+.mg-stage-label{font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:.4em;color:var(--text3);text-transform:uppercase}
+.mg-title{font-family:'Orbitron',sans-serif;font-size:clamp(.85rem,2.2vw,1.3rem);font-weight:900;color:var(--gold);text-shadow:0 0 18px var(--gold-glow);text-align:center;flex:1}
+.mg-score{font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--blue);text-shadow:0 0 10px var(--blue-glow)}
+.mg-progress-bar-outer{width:100%;height:6px;background:rgba(255,255,255,.06);border-radius:4px;margin-bottom:20px;overflow:hidden;flex-shrink:0}
+.mg-progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:4px;transition:width .5s ease;box-shadow:0 0 12px var(--blue-glow)}
+.mg-area{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+
+/* ─── MG1: REACTION BUILDER ─── */
+.mg1-container{display:flex;flex-direction:column;align-items:center;gap:28px;width:100%;max-width:860px}
+.mg1-instruction{font-size:.9rem;color:var(--text2);text-align:center;line-height:1.7}
+.mg1-instruction strong{color:var(--gold)}
+.reaction-equation{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.eq-slot{min-width:110px;height:64px;border-radius:14px;border:2px dashed rgba(0,210,255,.3);background:rgba(0,210,255,.04);display:flex;align-items:center;justify-content:center;position:relative;transition:all .3s}
+.eq-slot.filled{border-style:solid;border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 22px var(--gold-glow)}
+.eq-slot.filled .slot-formula{font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--gold);font-weight:900}
+.eq-slot .slot-placeholder{font-family:'Orbitron',sans-serif;font-size:.65rem;color:rgba(0,210,255,.4);letter-spacing:.08em}
+.eq-operator{font-family:'Orbitron',sans-serif;font-size:1.5rem;color:var(--text3);font-weight:900}
+.eq-arrow{font-family:'Orbitron',sans-serif;font-size:1.2rem;color:var(--blue);padding:0 4px;text-shadow:0 0 12px var(--blue-glow)}
+.mg1-pieces{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.chem-piece{padding:12px 22px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(145deg,rgba(20,30,50,.95),rgba(10,15,30,.98));font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:900;color:var(--blue);cursor:pointer;transition:all .22s;user-select:none;position:relative;overflow:hidden}
+.chem-piece::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,210,255,.08),transparent);opacity:0;transition:opacity .2s}
+.chem-piece:hover{transform:translateY(-5px);border-color:var(--blue);box-shadow:0 12px 35px rgba(0,0,0,.5),0 0 25px var(--blue-glow)}
+.chem-piece:hover::before{opacity:1}
+.chem-piece.used{opacity:.2;pointer-events:none;transform:none}
+.chem-piece.wrong-shake{animation:shake .35s ease}
+.mg1-feedback{font-family:'Orbitron',sans-serif;font-size:.8rem;text-align:center;min-height:28px;color:var(--text3);letter-spacing:.05em}
+
+/* ─── MG2: TEMPERATURE CHALLENGE ─── */
+.mg2-container{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:720px}
+.mg2-furnace-display{width:100%;max-width:500px;height:240px;border-radius:24px;border:1px solid var(--border);background:rgba(0,0,0,.7);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mg2-furnace-bg{position:absolute;inset:0;transition:background 1s}
+.mg2-furnace-icon{font-size:5rem;position:relative;z-index:2;transition:transform .5s;filter:drop-shadow(0 0 20px rgba(255,100,0,.5))}
+.mg2-temp-display{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;text-shadow:0 0 20px currentColor;transition:color .5s;z-index:3}
+.mg2-target-label{font-size:.8rem;color:var(--text2);text-align:center}
+.mg2-target-label strong{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:1rem}
+.mg2-slider-wrap{width:100%;max-width:500px}
+.mg2-slider{-webkit-appearance:none;width:100%;height:14px;border-radius:8px;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--blue) 0%,#00aaff 20%,var(--orange) 60%,var(--red) 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 0 20px rgba(255,80,0,.2)}
+.mg2-slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 20%,var(--gold) 70%);border:2px solid rgba(255,255,255,.5);cursor:pointer;box-shadow:0 0 20px var(--gold-glow);transition:transform .15s}
+.mg2-slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.mg2-zone{display:flex;justify-content:space-between;width:100%;max-width:500px;margin-top:4px}
+.mg2-zone-label{font-family:'Orbitron',sans-serif;font-size:.55rem;color:var(--text3)}
+.mg2-confirm-btn{padding:14px 52px;border-radius:30px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--carbon);font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.15em;cursor:pointer;box-shadow:0 0 30px var(--gold-glow);transition:all .2s;font-weight:700}
+.mg2-confirm-btn:hover{transform:scale(1.06);box-shadow:0 0 50px var(--gold-glow)}
+
+/* ─── MG3: INGREDIENT SORTING ─── */
+.mg3-container{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;max-width:900px}
+.mg3-zones{display:flex;gap:24px;width:100%;justify-content:center;flex-wrap:wrap}
+.mg3-zone{flex:1;min-width:200px;max-width:320px;border-radius:20px;border:2px solid var(--border);background:var(--glass);backdrop-filter:blur(16px);padding:20px 16px;text-align:center;min-height:180px;position:relative;transition:border-color .3s,box-shadow .3s}
+.mg3-zone.highlight{border-color:var(--gold);box-shadow:0 0 30px var(--gold-glow)}
+.mg3-zone-title{font-family:'Orbitron',sans-serif;font-size:.75rem;color:var(--blue);letter-spacing:.15em;margin-bottom:14px;text-transform:uppercase}
+.mg3-zone-icon{font-size:2rem;margin-bottom:8px}
+.mg3-zone-accepted{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:32px}
+.mg3-zone-accepted .mg3-tag{padding:4px 12px;border-radius:20px;background:var(--green-dim);border:1px solid var(--green);font-family:'Orbitron',sans-serif;font-size:.58rem;color:var(--green);animation:fadeSlideUp .25s ease}
+.mg3-card-area{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.mg3-card{padding:14px 20px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(145deg,rgba(20,28,50,.95),rgba(10,14,28,.98));cursor:pointer;text-align:center;transition:all .22s;user-select:none;position:relative}
+.mg3-card:hover{transform:translateY(-6px);border-color:var(--blue);box-shadow:0 15px 40px rgba(0,0,0,.55),0 0 28px var(--blue-glow)}
+.mg3-card.sorted{opacity:0;pointer-events:none;transform:scale(.5) translateY(-30px);transition:all .4s}
+.mg3-card-formula{font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:900;color:var(--blue)}
+.mg3-card-name{font-size:.65rem;color:var(--text2);margin-top:3px}
+.mg3-timer{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--gold);text-shadow:0 0 15px var(--gold-glow);min-width:60px;text-align:center}
+.mg3-stats{display:flex;gap:28px;align-items:center}
+.mg3-stat{text-align:center}
+.mg3-stat-val{font-family:'Orbitron',sans-serif;font-size:1.2rem;color:var(--blue);text-shadow:0 0 10px var(--blue-glow)}
+.mg3-stat-label{font-size:.6rem;color:var(--text3);letter-spacing:.1em}
+
+/* ─── MG4: ENVIRONMENTAL CHALLENGE ─── */
+.mg4-container{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;max-width:900px}
+.mg4-env-display{width:100%;max-width:700px;height:200px;border-radius:20px;border:1px solid var(--border);background:#080810;position:relative;overflow:hidden;transition:all 1.2s}
+.mg4-sky{position:absolute;inset:0;background:linear-gradient(180deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);transition:all 1.5s}
+.mg4-sky.clean{background:linear-gradient(180deg,#1a3a5c 0%,#2d6a9f 50%,#56a0d3 100%)}
+.mg4-factory{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:flex-end}
+.mg4-chimney{width:24px;background:rgba(80,80,100,.6);border-radius:4px 4px 0 0;position:relative}
+.mg4-smoke{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:28px;height:70px;pointer-events:none}
+.mg4-smoke-circle{position:absolute;border-radius:50%;animation:smokeRise 2.5s ease-out infinite}
+.mg4-ground{position:absolute;bottom:0;left:0;right:0;height:40px;background:rgba(30,20,10,.8);border-top:1px solid rgba(100,80,60,.3)}
+.mg4-co2-bar{position:absolute;top:12px;right:16px;width:12px;background:rgba(255,80,0,.2);border-radius:4px;overflow:hidden;height:80%}
+.mg4-co2-fill{width:100%;background:linear-gradient(180deg,rgba(255,80,0,.8),rgba(255,40,0,.4));border-radius:4px;transition:height 1s ease;position:absolute;bottom:0}
+.mg4-co2-label{position:absolute;top:8px;right:36px;font-family:'Orbitron',sans-serif;font-size:.5rem;color:#ff6600;letter-spacing:.1em}
+.mg4-solutions{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;width:100%;max-width:700px}
+.mg4-solution{border-radius:16px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(16px);padding:16px 14px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.mg4-solution:hover{border-color:var(--green);box-shadow:0 0 28px var(--green-glow),0 12px 35px rgba(0,0,0,.4);transform:translateY(-4px)}
+.mg4-solution.selected{border-color:var(--green);background:var(--green-dim);box-shadow:0 0 28px var(--green-glow)}
+.mg4-solution.wrong-choice{border-color:#ff4040;animation:shake .35s ease;opacity:.5}
+.mg4-sol-icon{font-size:1.8rem;margin-bottom:6px}
+.mg4-sol-name{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--text);letter-spacing:.06em;margin-bottom:4px}
+.mg4-sol-desc{font-size:.68rem;color:var(--text2);line-height:1.55}
+.mg4-sol-check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:.65rem;opacity:0;transform:scale(0);transition:all .3s}
+.mg4-solution.selected .mg4-sol-check{opacity:1;transform:scale(1)}
+.mg4-progress-label{font-size:.78rem;color:var(--text2);text-align:center}
+.mg4-progress-label strong{color:var(--green);font-family:'Orbitron',sans-serif}
+
+/* ══════ KNOWLEDGE CORE SUMMARY ══════ */
+#s-summary{flex-direction:column;align-items:center;justify-content:flex-start;padding:24px clamp(16px,4vw,48px);overflow-y:auto;gap:20px;background:radial-gradient(ellipse at 80% 10%,rgba(0,100,200,.18) 0%,transparent 50%),radial-gradient(ellipse at 10% 90%,rgba(100,60,0,.12) 0%,transparent 50%)}
+#s-summary::-webkit-scrollbar{width:3px}
+#s-summary::-webkit-scrollbar-thumb{background:var(--blue-dim);border-radius:4px}
+.sum-hero{text-align:center;width:100%;max-width:900px;margin:0 auto;padding:24px;border-radius:24px;border:1px solid rgba(255,215,0,.25);background:linear-gradient(135deg,rgba(255,215,0,.04),rgba(0,210,255,.04));position:relative;overflow:hidden;animation:fadeSlideUp .7s both}
+.sum-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--blue),var(--gold),transparent)}
+.sum-hero-icon{font-size:3rem;margin-bottom:10px;display:block;animation:floatY 3s ease-in-out infinite}
+.sum-hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.8rem);font-weight:900;background:linear-gradient(135deg,var(--gold),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.sum-hero-sub{font-size:.85rem;color:var(--text2);letter-spacing:.1em}
+.sum-score-row{display:flex;gap:28px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.sum-score-item{text-align:center}
+.sum-score-num{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold);text-shadow:0 0 15px var(--gold-glow)}
+.sum-score-lbl{font-size:.6rem;color:var(--text3);letter-spacing:.12em}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px;width:100%;max-width:900px;margin:0 auto}
+.sum-card{border-radius:18px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(18px);padding:20px;position:relative;overflow:hidden;animation:fadeSlideUp .5s both;cursor:default}
+.sum-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--gold))}
+.sum-card:hover{border-color:rgba(0,210,255,.4);box-shadow:0 0 30px rgba(0,210,255,.08)}
+.sum-card-icon{font-size:1.7rem;margin-bottom:7px}
+.sum-card-title{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.sum-card-body{font-size:.78rem;color:var(--text2);line-height:1.82}
+.sum-card-body .f{display:inline-block;font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--blue);background:var(--blue-dim);padding:1px 7px;border-radius:5px;border:1px solid rgba(0,210,255,.2);margin:2px}
+.sum-card-body .hl{color:var(--gold);font-weight:700}
+.sum-restart{display:block;margin:0 auto 24px;padding:14px 52px;border-radius:30px;border:1px solid var(--gold);background:var(--gold-dim);color:var(--gold);font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.15em;cursor:pointer;transition:all .25s;box-shadow:0 0 22px rgba(255,215,0,.15)}
+.sum-restart:hover{background:var(--gold);color:var(--carbon);box-shadow:0 0 45px var(--gold-glow)}
+
+/* ══ BUTTONS ══ */
+.btn{padding:13px 44px;border-radius:30px;border:none;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.82rem;letter-spacing:.15em;transition:transform .2s,box-shadow .2s;text-transform:uppercase}
+.btn-primary{background:linear-gradient(135deg,var(--blue) 0%,#0077bb 100%);color:#fff;box-shadow:0 0 32px var(--blue-glow)}
+.btn-primary:hover{transform:scale(1.07);box-shadow:0 0 58px var(--blue-glow)}
+.btn-gold{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);color:var(--carbon);box-shadow:0 0 32px var(--gold-glow);font-weight:700}
+.btn-gold:hover{transform:scale(1.07);box-shadow:0 0 58px var(--gold-glow)}
+
+/* ══ NOTIFICATION TOAST ══ */
+#toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);z-index:1000;padding:12px 32px;border-radius:30px;font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.1em;backdrop-filter:blur(20px);border:1px solid;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .4s;pointer-events:none;opacity:0}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.success{background:rgba(0,255,136,.1);border-color:var(--green);color:var(--green);box-shadow:0 0 25px var(--green-glow)}
+#toast.error{background:rgba(255,64,64,.1);border-color:#ff4040;color:#ff6060;box-shadow:0 0 25px rgba(255,64,64,.4)}
+#toast.info{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);box-shadow:0 0 25px var(--blue-glow)}
+
+/* ══ TRANSITIONS ══ */
+.screen-transition{position:fixed;inset:0;z-index:800;pointer-events:none;opacity:0;background:var(--carbon)}
+.screen-transition.flash{animation:screenFlash .6s ease forwards}
+
+/* ══ KEYFRAMES ══ */
+@keyframes shimmer{0%{background-position:0% center}100%{background-position:300% center}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlideLeft{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes expandWidth{from{width:0}to{width:280px}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 6px rgba(0,210,255,.25)}50%{box-shadow:0 0 22px var(--blue-glow)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes floatBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes correctPop{0%{transform:scale(1)}30%{transform:scale(1.2) translateY(-5px)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 8px var(--gold-glow)}50%{box-shadow:0 0 24px var(--gold-glow),0 0 44px rgba(255,215,0,.18)}}
+@keyframes sparkFloat{0%{transform:translateY(0) translateX(0);opacity:.9}100%{transform:translateY(-65px) translateX(var(--dx));opacity:0}}
+@keyframes scanMove{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+@keyframes smokeRise{0%{transform:translate(-50%,0) scale(1);opacity:.8}100%{transform:translate(-50%,-60px) scale(2.2);opacity:0}}
+@keyframes screenFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes countUp{from{transform:scale(1.4);color:var(--gold)}to{transform:scale(1)}}
+@keyframes starsAppear{0%{opacity:0;transform:scale(0) rotate(-30deg)}60%{transform:scale(1.3) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes particleExplode{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--px),var(--py)) scale(0);opacity:0}}
+@keyframes mgTransitionIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes heatPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+</style>
+</head>
+<body>
+<div id="cinema-top"></div>
+<div id="cinema-bot"></div>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div id="toast"></div>
+<div class="screen-transition" id="sc-transition"></div>
+
+<!-- WIN OVERLAY -->
+<div id="win-overlay">
+  <div class="win-burst" id="win-burst">⚗️</div>
+  <div class="win-h1" id="win-h1">PHẢN ỨNG HOÀN TẤT!</div>
+  <div class="win-reaction" id="win-reaction"></div>
+  <div class="win-msg" id="win-msg"></div>
+  <button class="win-btn" onclick="App.goResult()">▶ XEM KẾT QUẢ & THỬ THÁCH</button>
+</div>
+
+<!-- VIDEO SCREEN -->
+<div id="s-video" class="screen" style="background:#000;z-index:20">
+  <video id="main-video" style="width:100%;height:100%;object-fit:cover" playsinline></video>
+  <button id="video-skip-btn" onclick="App.skipVideo()" style="position:absolute;bottom:32px;right:44px;padding:9px 26px;border-radius:30px;border:1px solid rgba(0,210,255,.45);background:rgba(0,0,0,.6);backdrop-filter:blur(14px);font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:.2em;color:#00d2ff;cursor:pointer;z-index:30;transition:all .2s">BỎ QUA ▶▶</button>
+</div>
+
+<!-- INTRO -->
+<div id="s-intro" class="screen active">
+  <div class="intro-eyebrow">HÓA HỌC 9 · BÀI 34 · CÔNG NGHIỆP SILICAT</div>
+  <div class="intro-title">BÍ MẬT<br>CỦA SILICAT</div>
+  <div class="intro-sub">Khám phá bí ẩn của đá vôi, thủy tinh và gốm sứ</div>
+  <div class="intro-divider"></div>
+  <div class="intro-pills">
+    <span class="pill">CaCO₃</span>
+    <span class="pill">SiO₂</span>
+    <span class="pill">Na₂CO₃</span>
+  </div>
+  <button class="btn btn-primary intro-btn" onclick="App.startIntro()">🎬 BẮT ĐẦU HÀNH TRÌNH</button>
+</div>
+
+<!-- CHOICE -->
+<div id="s-choice" class="screen">
+  <div class="choice-header">
+    <div class="choice-label">⚗ CHỌN CON ĐƯỜNG KHÁM PHÁ</div>
+    <div class="choice-title">BẠN MUỐN TẠO RA ĐIỀU GÌ?</div>
+  </div>
+  <div class="choice-cards">
+    <div class="holo-card" onclick="App.pickPath('A')">
+      <div class="card-scanlines"></div>
+      <div class="card-glow-top"></div>
+      <div class="card-scene">
+        <div class="card-scene-bg"></div>
+        <svg viewBox="0 0 120 120" width="110" height="110" style="animation:floatY 3s ease-in-out infinite">
+          <defs>
+            <radialGradient id="rockGrad" cx="38%" cy="32%"><stop offset="0%" stop-color="#9aaabb"/><stop offset="60%" stop-color="#445566"/><stop offset="100%" stop-color="#1e2d3a"/></radialGradient>
+            <filter id="rf"><feGaussianBlur stdDeviation=".9"/></filter>
+          </defs>
+          <ellipse cx="60" cy="108" rx="30" ry="6" fill="rgba(0,0,0,.4)" filter="url(#rf)"/>
+          <path d="M25 75Q20 55 30 38Q40 20 60 18Q80 16 90 32Q100 48 95 65Q90 82 75 90Q60 98 45 92Q28 86 25 75Z" fill="url(#rockGrad)"/>
+          <path d="M38 45Q45 50 42 60" stroke="#667788" stroke-width="1.2" fill="none" opacity=".7"/>
+          <path d="M55 30Q58 38 62 42Q66 50 60 58" stroke="#556677" stroke-width="1" fill="none" opacity=".6"/>
+          <path d="M72 40Q76 52 70 62" stroke="#667788" stroke-width="1" fill="none" opacity=".5"/>
+          <path d="M35 45Q38 32 52 26Q65 22 75 30" fill="none" stroke="rgba(200,220,240,.3)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 55Q50 45 65 50Q75 55 70 68" stroke="#00d2ff" stroke-width="1.8" fill="none" opacity=".85" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" from="25" to="0" dur="2s" repeatCount="indefinite"/></path>
+          <circle cx="55" cy="52" r="4"><animate attributeName="r" values="2;5;2" dur="1.8s" repeatCount="indefinite"/><animate attributeName="fill" values="rgba(0,150,255,.3);rgba(0,210,255,.7);rgba(0,150,255,.3)" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="65" cy="68" r="2.5"><animate attributeName="r" values="1.5;3.5;1.5" dur="2.2s" repeatCount="indefinite"/><animate attributeName="fill" values="rgba(0,150,255,.2);rgba(0,210,255,.6);rgba(0,150,255,.2)" dur="2.2s" repeatCount="indefinite"/></circle>
+          <text x="60" y="117" text-anchor="middle" font-family="Orbitron" font-size="9" fill="#00d2ff" opacity=".9">CaCO₃</text>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-formula">CaCO₃</div>
+        <div class="card-name">Sản Xuất Xi Măng</div>
+        <div class="card-desc">Đi sâu vào lò nung 1600°C. Biến đá vôi, đất sét và quặng sắt thành xi măng Portland — nền tảng của mọi công trình.</div>
+        <button class="card-cta">CHỌN CON ĐƯỜNG NÀY →</button>
+      </div>
+    </div>
+    <div class="holo-card" onclick="App.pickPath('B')" style="animation-delay:.18s">
+      <div class="card-scanlines"></div>
+      <div class="card-glow-top"></div>
+      <div class="card-scene">
+        <div class="card-scene-bg" style="background:radial-gradient(circle at 50% 65%,rgba(255,215,0,.09) 0%,transparent 70%)"></div>
+        <svg viewBox="0 0 120 120" width="110" height="110" style="animation:floatY 3s ease-in-out infinite .5s">
+          <defs>
+            <linearGradient id="cGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(200,240,255,.9)"/><stop offset="50%" stop-color="rgba(130,205,245,.6)"/><stop offset="100%" stop-color="rgba(70,165,225,.4)"/></linearGradient>
+            <linearGradient id="cFace" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(240,252,255,.75)"/><stop offset="100%" stop-color="rgba(100,190,240,.35)"/></linearGradient>
+            <filter id="cf"><feGaussianBlur stdDeviation=".8"/></filter>
+          </defs>
+          <ellipse cx="60" cy="108" rx="28" ry="5" fill="rgba(0,0,0,.35)" filter="url(#cf)"/>
+          <polygon points="60,15 85,30 85,70 60,85 35,70 35,30" fill="url(#cGrad)" stroke="rgba(220,245,255,.5)" stroke-width="1.2"/>
+          <polygon points="60,15 85,30 60,45 35,30" fill="url(#cFace)" opacity=".9"/>
+          <polygon points="60,85 85,70 60,75 35,70" fill="rgba(100,190,230,.45)"/>
+          <polygon points="60,15 85,30 85,70 60,85 35,70 35,30" fill="rgba(255,80,80,.1)" opacity=".55"/>
+          <polygon points="60,15 85,30 85,70 60,85 35,70 35,30" fill="rgba(255,220,0,.09)" opacity=".5"/>
+          <circle cx="55" cy="48" r="3.5"><animate attributeName="fill" values="rgba(200,240,255,.4);rgba(255,255,255,.9);rgba(200,240,255,.4)" dur="1.6s" repeatCount="indefinite"/><animate attributeName="r" values="2;4.5;2" dur="1.6s" repeatCount="indefinite"/></circle>
+          <circle cx="67" cy="60" r="2.5"><animate attributeName="fill" values="rgba(200,240,255,.3);rgba(255,255,255,.8);rgba(200,240,255,.3)" dur="2.1s" begin=".4s" repeatCount="indefinite"/></circle>
+          <g transform="translate(60,15)"><line x1="0" y1="-7" x2="0" y2="-2" stroke="rgba(200,240,255,.9)" stroke-width="1.8" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite"/></line><line x1="-4" y1="0" x2="4" y2="0" stroke="rgba(200,240,255,.9)" stroke-width="1.8" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite"/></line></g>
+          <text x="60" y="117" text-anchor="middle" font-family="Orbitron" font-size="9" fill="#00d2ff" opacity=".9">SiO₂</text>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-formula" style="color:var(--gold);text-shadow:0 0 22px var(--gold-glow)">SiO₂</div>
+        <div class="card-name">Sản Xuất Thủy Tinh</div>
+        <div class="card-desc">Khám phá lò nấu 1400°C huyền diệu. Từ cát trắng tinh khiết trở thành kính trong suốt — phép màu của hóa học.</div>
+        <button class="card-cta" style="border-color:var(--gold);color:var(--gold);background:var(--gold-dim)">CHỌN CON ĐƯỜNG NÀY →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAB -->
+<div id="s-lab" class="screen">
+  <div class="lab-hud">
+    <div class="lab-title" id="lab-title">THÍ NGHIỆM</div>
+    <div class="hud-right">
+      <div class="progress-steps" id="progress-steps"></div>
+      <div class="temp-system">
+        <div class="temp-header">
+          <span>🌡️</span>
+          <span class="temp-deg" id="temp-deg">0°C</span>
+        </div>
+        <div class="temp-bar-track"><div class="temp-bar-fill" id="temp-bar"></div></div>
+        <div class="temp-markers">
+          <span class="temp-marker">0°</span>
+          <span class="temp-marker">400°</span>
+          <span class="temp-marker">800°</span>
+          <span class="temp-marker">1200°</span>
+          <span class="temp-marker" id="temp-max-label">1600°</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lab-main">
+    <div class="furnace-panel">
+      <div class="furnace-title">⚗ LÒ PHẢN ỨNG</div>
+      <div class="furnace-visual" id="furnace-visual">
+        <div class="furnace-inner-glow" id="furnace-glow"></div>
+        <div class="furnace-particles" id="furnace-particles"></div>
+        <div class="furnace-svg-wrap" id="furnace-svg-wrap"></div>
+      </div>
+      <div class="furnace-reaction" id="furnace-reaction">Chọn nguyên liệu đúng để bắt đầu phản ứng...</div>
+      <div class="selected-log" id="selected-log"></div>
+    </div>
+    <div class="shelf-panel">
+      <div class="shelf-title">📦 KHO NGUYÊN LIỆU</div>
+      <div class="shelf-hint" id="shelf-hint"></div>
+      <div class="ingredients-grid" id="ingredients-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MINIGAME SCREEN -->
+<div id="s-minigame" class="screen">
+  <div class="mg-wrapper">
+    <div class="mg-topbar">
+      <div class="mg-stage-label" id="mg-stage-label">GIAI ĐOẠN 1 / 4</div>
+      <div class="mg-title" id="mg-title">THỬ THÁCH</div>
+      <div class="mg-score" id="mg-score">0 ⭐</div>
+    </div>
+    <div class="mg-progress-bar-outer"><div class="mg-progress-bar-inner" id="mg-progress-bar" style="width:0%"></div></div>
+    <div class="mg-area" id="mg-area"></div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="s-summary" class="screen">
+  <div class="sum-hero">
+    <span class="sum-hero-icon">🏆</span>
+    <div class="sum-hero-title">KNOWLEDGE CORE — MỞ KHÓA HOÀN TẤT</div>
+    <div class="sum-hero-sub">Bạn đã vượt qua tất cả thử thách · Hóa học 9 · Bài 34</div>
+    <div class="sum-score-row" id="sum-score-row"></div>
+  </div>
+  <div class="sum-grid" id="sum-grid"></div>
+  <button class="sum-restart" onclick="App.restart()">↺ KHÁM PHÁ LẠI TỪ ĐẦU</button>
+</div>
+
+<script>
+/* ═══════════════════ PARTICLE BG ═══════════════════ */
+const bgC=document.getElementById('bg-canvas');
+const bgX=bgC.getContext('2d');
+let BW,BH,pts=[];
+function bgResize(){BW=bgC.width=innerWidth;BH=bgC.height=innerHeight}
+function bgInit(){pts=Array.from({length:150},()=>({x:Math.random()*BW,y:Math.random()*BH,r:Math.random()*1.6+.3,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,a:Math.random()*.5+.1,h:Math.random()>.7?45:197}))}
+function bgDraw(){
+  bgX.clearRect(0,0,BW,BH);
+  const g=bgX.createRadialGradient(BW*.3,BH*.4,0,BW*.3,BH*.4,BW*.4);g.addColorStop(0,'rgba(0,60,120,.08)');g.addColorStop(1,'transparent');bgX.fillStyle=g;bgX.fillRect(0,0,BW,BH);
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>BW)p.vx*=-1;if(p.y<0||p.y>BH)p.vy*=-1;bgX.beginPath();bgX.arc(p.x,p.y,p.r,0,Math.PI*2);bgX.fillStyle=`hsla(${p.h},100%,65%,${p.a})`;bgX.shadowBlur=10;bgX.shadowColor=`hsla(${p.h},100%,65%,.4)`;bgX.fill();for(const q of pts){const dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<75&&d>0){bgX.beginPath();bgX.moveTo(p.x,p.y);bgX.lineTo(q.x,q.y);bgX.strokeStyle=`hsla(${p.h},100%,65%,${.035*(1-d/75)})`;bgX.lineWidth=.4;bgX.shadowBlur=0;bgX.stroke()}}}
+  requestAnimationFrame(bgDraw);
+}
+window.addEventListener('resize',()=>{bgResize();bgInit()});bgResize();bgInit();bgDraw();
+
+/* ═══════════════════ CURSOR ═══════════════════ */
+const cur=document.getElementById('cursor'),curDot=document.getElementById('cursor-dot');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curDot.style.left=mx+'px';curDot.style.top=my+'px'});
+(function aC(){cx+=(mx-cx)*.15;cy+=(my-cy)*.15;cur.style.left=cx+'px';cur.style.top=cy+'px';requestAnimationFrame(aC)})();
+function addHover(sel){document.querySelectorAll(sel).forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('hover'));el.addEventListener('mouseleave',()=>cur.classList.remove('hover'))})}
+addHover('button,.holo-card,.ing-item,.chem-piece,.mg3-card,.mg4-solution,.mg3-zone');
+
+/* ═══════════════════ CARD TILT ═══════════════════ */
+document.querySelectorAll('.holo-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(700px) rotateY(${x*18}deg) rotateX(${-y*18}deg) translateY(-10px) scale(1.04)`});
+  card.addEventListener('mouseleave',()=>card.style.transform='');
+});
+
+/* ═══════════════════ TOAST ═══════════════════ */
+let toastT;
+function toast(msg,type='info',dur=2200){
+  const el=document.getElementById('toast');el.textContent=msg;el.className='show '+type;
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+/* ═══════════════════ SVG OBJECTS ═══════════════════ */
+const SVGS={
+  CaCO3:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="rg1" cx="38%" cy="32%"><stop offset="0%" stop-color="#9aaabb"/><stop offset="65%" stop-color="#445566"/><stop offset="100%" stop-color="#1e2d3a"/></radialGradient><filter id="rf1"><feGaussianBlur stdDeviation=".8"/></filter></defs><ellipse cx="40" cy="73" rx="22" ry="5" fill="rgba(0,0,0,.4)" filter="url(#rf1)"/><path d="M14 55Q10 40 18 26Q26 12 40 11Q56 10 65 24Q74 38 70 52Q66 66 52 72Q38 78 26 70Q14 62 14 55Z" fill="url(#rg1)"/><path d="M24 36Q30 42 28 52" stroke="#667788" stroke-width="1.2" fill="none" opacity=".8"/><path d="M36 20Q39 28 43 33Q47 40 41 48" stroke="#556677" stroke-width="1" fill="none" opacity=".7"/><path d="M52 28Q56 38 50 48" stroke="#667788" stroke-width="1" fill="none" opacity=".6"/><path d="M26 42Q35 33 48 37Q58 41 54 52" stroke="#00d2ff" stroke-width="1.5" fill="none" opacity=".85" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="2s" repeatCount="indefinite"/></path><circle cx="38" cy="39" r="3.5"><animate attributeName="r" values="2;4;2" dur="1.8s" repeatCount="indefinite"/><animate attributeName="fill" values="rgba(0,150,255,.3);rgba(0,210,255,.7);rgba(0,150,255,.3)" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="48" cy="52" r="2.5"><animate attributeName="r" values="1.5;3;1.5" dur="2.2s" repeatCount="indefinite"/><animate attributeName="fill" values="rgba(0,150,255,.2);rgba(0,210,255,.6);rgba(0,150,255,.2)" dur="2.2s" repeatCount="indefinite"/></circle></svg>`,
+  clay:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="cg1" cx="35%" cy="30%"><stop offset="0%" stop-color="#c4956a"/><stop offset="50%" stop-color="#a0724a"/><stop offset="100%" stop-color="#6e4a2a"/></radialGradient><radialGradient id="cs1" cx="30%" cy="25%"><stop offset="0%" stop-color="rgba(255,220,180,.4)"/><stop offset="100%" stop-color="transparent"/></radialGradient><filter id="cf1"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="40" cy="74" rx="24" ry="5" fill="rgba(0,0,0,.4)" filter="url(#cf1)"/><ellipse cx="40" cy="46" rx="26" ry="22" fill="url(#cg1)"><animate attributeName="rx" values="26;27;26" dur="2.5s" repeatCount="indefinite"/><animate attributeName="ry" values="22;21;22" dur="2.5s" repeatCount="indefinite"/></ellipse><ellipse cx="40" cy="46" rx="26" ry="22" fill="url(#cs1)" opacity=".7"/><path d="M28 38Q32 42 28 48" stroke="rgba(80,50,20,.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M50 40Q54 44 50 50" stroke="rgba(80,50,20,.45)" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="35" cy="34" r="3" fill="rgba(60,35,15,.3)"/><ellipse cx="44" cy="36" rx="3" ry="2.5" fill="rgba(180,140,100,.6)" stroke="rgba(200,160,120,.4)" stroke-width=".5"/></svg>`,
+  iron:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="ig1" cx="35%" cy="30%"><stop offset="0%" stop-color="#8a7060"/><stop offset="50%" stop-color="#5a3828"/><stop offset="100%" stop-color="#2a1808"/></radialGradient><radialGradient id="ih1" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,80,0,.6)"/><stop offset="100%" stop-color="transparent"/></radialGradient><filter id="if1"><feGaussianBlur stdDeviation=".9"/></filter></defs><ellipse cx="40" cy="73" rx="23" ry="5" fill="rgba(0,0,0,.5)" filter="url(#if1)"/><path d="M12 52Q10 38 20 24Q30 10 44 11Q60 12 68 26Q76 40 72 55Q68 70 54 74Q38 78 26 70Q12 60 12 52Z" fill="url(#ig1)"/><polygon points="28,32 34,28 34,38 28,42" fill="#a08878" opacity=".7"/><polygon points="50,22 56,18 58,28 52,30" fill="#907060" opacity=".65"/><path d="M22 45Q32 38 42 43Q52 48 50 60" stroke="#ff4400" stroke-width="1.8" fill="none" opacity=".8" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" from="25" to="0" dur="1.5s" repeatCount="indefinite"/></path><circle cx="40" cy="43" r="6" fill="url(#ih1)"><animate attributeName="opacity" values=".5;1;.5" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="20" cy="30" r="1.5" fill="#ffaa00"><animate attributeName="cy" values="60;15" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="55" cy="25" r="1" fill="#ff8800"><animate attributeName="cy" values="65;10" dur="2.2s" begin=".5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.2s" begin=".5s" repeatCount="indefinite"/></circle></svg>`,
+  SiO2:`<svg viewBox="0 0 80 80" overflow="visible"><defs><linearGradient id="sg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(200,240,255,.85)"/><stop offset="50%" stop-color="rgba(140,210,245,.6)"/><stop offset="100%" stop-color="rgba(80,180,230,.4)"/></linearGradient><linearGradient id="sf1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(240,250,255,.7)"/><stop offset="100%" stop-color="rgba(120,200,240,.35)"/></linearGradient><filter id="sf2"><feGaussianBlur stdDeviation="2"/></filter></defs><ellipse cx="40" cy="73" rx="20" ry="4.5" fill="rgba(0,0,0,.35)" filter="url(#sf2)"/><polygon points="40,10 62,22 62,58 40,70 18,58 18,22" fill="url(#sg1)" stroke="rgba(220,245,255,.5)" stroke-width="1"/><polygon points="40,10 62,22 40,32 18,22" fill="url(#sf1)" opacity=".9"/><polygon points="40,70 62,58 40,63 18,58" fill="rgba(100,190,230,.45)"/><polygon points="40,10 62,22 62,58 40,70 18,58 18,22" fill="rgba(255,80,80,.1)" opacity=".55"/><polygon points="40,10 62,22 62,58 40,70 18,58 18,22" fill="rgba(255,220,0,.09)" opacity=".5"/><circle cx="38" cy="36" r="3.5"><animate attributeName="fill" values="rgba(200,240,255,.4);rgba(255,255,255,.9);rgba(200,240,255,.4)" dur="1.6s" repeatCount="indefinite"/><animate attributeName="r" values="2;4;2" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="50" cy="50" r="2.5"><animate attributeName="fill" values="rgba(200,240,255,.3);rgba(255,255,255,.8);rgba(200,240,255,.3)" dur="2s" begin=".4s" repeatCount="indefinite"/></circle><g transform="translate(40,10)"><line x1="0" y1="-6" x2="0" y2="-2" stroke="rgba(200,240,255,.9)" stroke-width="1.5" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/></line><line x1="-4" y1="0" x2="4" y2="0" stroke="rgba(200,240,255,.9)" stroke-width="1.5" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/></line></g></svg>`,
+  Na2CO3:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="ng1" cx="40%" cy="30%"><stop offset="0%" stop-color="#ddeeff"/><stop offset="60%" stop-color="#aabbcc"/><stop offset="100%" stop-color="#778899"/></radialGradient><filter id="nf1"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="40" cy="74" rx="26" ry="5" fill="rgba(0,0,0,.3)" filter="url(#nf1)"/><rect x="18" y="26" width="44" height="40" rx="8" fill="url(#ng1)" opacity=".9"/><rect x="22" y="22" width="36" height="8" rx="4" fill="#ccddee"/><rect x="22" y="34" width="36" height="18" rx="4" fill="rgba(255,255,255,.6)"/><text x="40" y="45" text-anchor="middle" font-family="Orbitron" font-size="7" fill="#334455" font-weight="bold">Na₂CO₃</text><rect x="20" y="26" width="12" height="36" rx="6" fill="rgba(255,255,255,.25)"/><circle cx="30" cy="20" r="2" fill="rgba(200,220,240,.8)"><animate attributeName="cy" values="24;12" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="2s" repeatCount="indefinite"/></circle><circle cx="50" cy="16" r="1.5" fill="rgba(220,235,250,.8)"><animate attributeName="cy" values="22;8" dur="1.7s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="1.7s" begin=".6s" repeatCount="indefinite"/></circle></svg>`,
+  NaCl:`<svg viewBox="0 0 80 80" overflow="visible"><defs><filter id="nlf"><feGaussianBlur stdDeviation=".6"/></filter></defs><ellipse cx="40" cy="74" rx="22" ry="4" fill="rgba(0,0,0,.25)" filter="url(#nlf)"/><rect x="22" y="30" width="18" height="18" rx="3" fill="rgba(255,255,255,.7)" stroke="rgba(220,240,255,.5)" stroke-width=".8"/><rect x="40" y="30" width="18" height="18" rx="3" fill="rgba(240,250,255,.6)" stroke="rgba(220,240,255,.4)" stroke-width=".8"/><rect x="22" y="48" width="18" height="18" rx="3" fill="rgba(245,252,255,.55)"/><rect x="40" y="48" width="18" height="18" rx="3" fill="rgba(250,255,255,.5)"/><rect x="24" y="32" width="6" height="5" rx="2" fill="rgba(255,255,255,.5)"/><text x="40" y="78" text-anchor="middle" font-family="Orbitron" font-size="7" fill="#aabbcc" opacity=".7">NaCl</text></svg>`,
+  H2O:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="wg1" cx="35%" cy="25%"><stop offset="0%" stop-color="rgba(100,200,255,.9)"/><stop offset="60%" stop-color="rgba(30,120,200,.7)"/><stop offset="100%" stop-color="rgba(10,60,140,.6)"/></radialGradient><filter id="wf1"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="40" cy="75" rx="20" ry="4" fill="rgba(0,0,0,.3)" filter="url(#wf1)"/><path d="M40 14Q52 32 56 46Q60 58 40 68Q20 58 24 46Q28 32 40 14Z" fill="url(#wg1)"/><circle cx="34" cy="44" r="4" fill="rgba(150,210,255,.5)" stroke="rgba(200,240,255,.5)" stroke-width=".8"/><text x="40" y="78" text-anchor="middle" font-family="Orbitron" font-size="7" fill="#44aaee" opacity=".7">H₂O</text></svg>`,
+  sulfur:`<svg viewBox="0 0 80 80" overflow="visible"><defs><radialGradient id="sug1" cx="38%" cy="30%"><stop offset="0%" stop-color="#eecc00"/><stop offset="60%" stop-color="#aa8800"/><stop offset="100%" stop-color="#665500"/></radialGradient><filter id="suf1"><feGaussianBlur stdDeviation=".8"/></filter></defs><ellipse cx="40" cy="74" rx="22" ry="5" fill="rgba(0,0,0,.35)" filter="url(#suf1)"/><path d="M16 54Q14 40 22 28Q30 16 40 15Q52 14 60 24Q70 34 68 50Q66 64 54 70Q40 76 28 70Q16 62 16 54Z" fill="url(#sug1)"/><circle cx="40" cy="48" r="5" fill="rgba(255,215,0,.25)"><animate attributeName="opacity" values=".3;.7;.3" dur="2s" repeatCount="indefinite"/></circle><text x="40" y="78" text-anchor="middle" font-family="Orbitron" font-size="7" fill="#ccaa00" opacity=".7">S</text></svg>`
+};
+
+/* ═══════════════════ GAME DATA ═══════════════════ */
+const PATHS={
+  A:{title:'⚙️ SẢN XUẤT XI MĂNG PORTLAND',maxTemp:1600,required:['CaCO3','clay','iron'],
+    ingredients:[
+      {id:'CaCO3',formula:'CaCO₃',name:'Đá vôi',state:'Khoáng vật',correct:true},
+      {id:'clay',formula:'Al₂Si₂O₇',name:'Đất sét',state:'Khoáng vật',correct:true},
+      {id:'iron',formula:'Fe₂O₃',name:'Quặng sắt',state:'Khoáng vật',correct:true},
+      {id:'NaCl',formula:'NaCl',name:'Muối ăn',state:'Tinh thể',correct:false},
+      {id:'H2O',formula:'H₂O',name:'Nước',state:'Lỏng',correct:false}
+    ],
+    hint:'<strong>Xi măng</strong> cần 3 nguyên liệu:<br>Đá vôi + Đất sét + Quặng sắt<br>→ Nung <strong>1400–1600°C</strong>',
+    winH1:'XI MĂNG ĐÃ ĐƯỢC TẠO THÀNH!',winReaction:'CaCO₃ + SiO₂ + Al₂O₃ + Fe₂O₃ → Clinker (1600°C) → Xi Măng Portland',
+    winMsg:'Tuyệt vời! CaCO₃, đất sét và quặng sắt phản ứng ở 1600°C tạo Clinker — thành phần chính của xi măng Portland.',
+    furnaceEq:'CaCO₃ → CaO + CO₂↑',furnaceNote:'CaO + Clinker = Xi Măng',
+    targetTemp:1600,targetLabel:'1600°C (Nung Clinker)'
+  },
+  B:{title:'🔬 SẢN XUẤT THỦY TINH',maxTemp:1400,required:['SiO2','Na2CO3','CaCO3'],
+    ingredients:[
+      {id:'SiO2',formula:'SiO₂',name:'Cát trắng (Silic)',state:'Tinh thể',correct:true},
+      {id:'Na2CO3',formula:'Na₂CO₃',name:'Xô đa',state:'Bột',correct:true},
+      {id:'CaCO3',formula:'CaCO₃',name:'Đá vôi',state:'Khoáng vật',correct:true},
+      {id:'clay',formula:'Al₂Si₂O₇',name:'Đất sét',state:'Khoáng vật',correct:false},
+      {id:'sulfur',formula:'S',name:'Lưu huỳnh',state:'Rắn',correct:false}
+    ],
+    hint:'<strong>Thủy tinh</strong> cần 3 nguyên liệu:<br>Cát (SiO₂) + Xô đa + Đá vôi<br>→ Nung <strong>1400°C</strong>',
+    winH1:'THỦY TINH ĐÃ HÌNH THÀNH!',winReaction:'SiO₂ + Na₂CO₃ + CaCO₃ → Na₂SiO₃ + CaSiO₃ + 2CO₂↑ (1400°C)',
+    winMsg:'Xuất sắc! Cát trắng, xô đa và đá vôi nung chảy tạo ra thủy tinh silicat trong suốt.',
+    furnaceEq:'SiO₂ + Na₂CO₃ → Na₂SiO₃ + CO₂↑',furnaceNote:'+ CaCO₃ → CaSiO₃ + CO₂↑',
+    targetTemp:1400,targetLabel:'1400°C (Nấu thủy tinh)'
+  }
+};
+
+const KNOWLEDGE=[
+  {icon:'🪨',title:'Đá Vôi – CaCO₃',body:`Thành phần chính: <span class="f">CaCO₃</span>. Nung nóng:<br><span class="f">CaCO₃ → CaO + CO₂↑</span><br>CaO (vôi sống) + H₂O → <span class="f">Ca(OH)₂</span>`},
+  {icon:'🏗️',title:'Xi Măng Portland',body:`Nguyên liệu: <span class="f">CaCO₃</span> + <span class="f">Đất sét</span> + <span class="f">Fe₂O₃</span><br>Nung ở <span class="hl">1400–1600°C</span> tạo Clinker.<br>Clinker + thạch cao → Xi Măng`},
+  {icon:'🔬',title:'Thủy Tinh Silicat',body:`<span class="f">SiO₂</span>+<span class="f">Na₂CO₃</span>+<span class="f">CaCO₃</span> nung <span class="hl">1400°C</span><br>→ <span class="f">Na₂SiO₃</span> + <span class="f">CaSiO₃</span> + CO₂↑<br>Thủy tinh vô định hình, trong suốt`},
+  {icon:'🏺',title:'Đồ Gốm Sứ',body:`Đất sét <span class="f">Al₂Si₂O₇·2H₂O</span> nung <span class="hl">900–1400°C</span><br>Men tráng tạo lớp kính bóng.<br>Sứ cao cấp nung đến <span class="hl">1350°C</span>`},
+  {icon:'🌡️',title:'Nhiệt Độ Công Nghiệp',body:`• Thủy tinh: <span class="hl">1400°C</span><br>• Xi măng Clinker: <span class="hl">1450–1600°C</span><br>• Gốm sứ: <span class="hl">900–1350°C</span><br>• Vôi sống: <span class="hl">900°C</span>`},
+  {icon:'⚗️',title:'Phương Trình Quan Trọng',body:`<span class="f">SiO₂ + 2NaOH → Na₂SiO₃ + H₂O</span><br>Nước thủy tinh dùng chống cháy.<br><span class="f">CaCO₃ → CaO + CO₂</span> (nhiệt phân)`},
+  {icon:'🌿',title:'Bảo Vệ Môi Trường',body:`Công nghiệp thải <span class="f">CO₂</span> và bụi.<br><span class="hl">Giải pháp:</span> Lọc bụi tĩnh điện, thu hồi CO₂.<br>Tái chế thủy tinh tiết kiệm <span class="hl">30% năng lượng</span>`},
+  {icon:'🏭',title:'Ứng Dụng Thực Tế',body:`<span class="hl">Xi măng:</span> Cầu, đường, nhà cao tầng<br><span class="hl">Thủy tinh:</span> Kính quang học, sợi quang<br><span class="hl">Gốm sứ:</span> Vật liệu kỹ thuật, vi mạch`}
+];
+
+/* ═══════════════════ APP CONTROLLER ═══════════════════ */
+const App=(()=>{
+  let state={path:null,selected:[],data:null,score:0,mgIndex:0,mgScores:[]};
+
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const el=document.getElementById('s-'+id);
+    if(el){el.classList.add('active')}
+  }
+
+  function flashTransition(cb){
+    const el=document.getElementById('sc-transition');
+    el.style.opacity='1';el.style.transition='opacity .3s';
+    setTimeout(()=>{cb();el.style.opacity='0';},300);
+  }
+
+  /* ── VIDEO ── */
+  let _skipCb=null;
+  const vid=document.getElementById('main-video');
+
+  function playVideo(src,cb){
+    _skipCb=cb;
+    show('video');
+    vid.src='videos/'+src;
+    vid.currentTime=0;
+    vid.onended=()=>_done(cb);
+    vid.onerror=()=>_done(cb);        // nếu file lỗi → tự skip
+    const p=vid.play();
+    if(p&&p.catch)p.catch(()=>_done(cb)); // autoplay blocked → skip
+  }
+
+  function _done(cb){vid.pause();vid.onended=null;vid.onerror=null;_skipCb=null;flashTransition(cb);}
+
+  function skipVideo(){if(_skipCb){const cb=_skipCb;_done(cb);}}
+
+  /* INTRO */
+  function startIntro(){
+    playVideo('clip1.mp4',()=>show('choice'));
+  }
+
+  /* PICK PATH */
+  function pickPath(p){
+    state={path:p,selected:[],data:PATHS[p],score:0,mgIndex:0,mgScores:[]};
+    flashTransition(()=>{buildLab();show('lab');});
+  }
+
+  /* AFTER WIN — play result clips then minigames */
+  function goResult(){
+    document.getElementById('win-overlay').classList.remove('show');
+    const clip=state.path==='A'?'clip2.mp4':'clip3.mp4';
+    playVideo(clip,()=>playVideo('clip4.mp4',()=>{
+      state.mgIndex=0;state.mgScores=[];
+      show('minigame');launchMG();
+    }));
+  }
+
+  /* BUILD LAB */
+  function buildLab(){
+    const d=state.data;
+    document.getElementById('lab-title').textContent=d.title;
+    document.getElementById('temp-max-label').textContent=d.maxTemp+'°';
+    document.getElementById('temp-bar').style.width='0%';
+    document.getElementById('temp-deg').textContent='0°C';
+    document.getElementById('temp-deg').style.color='var(--blue)';
+    document.getElementById('furnace-glow').style.background='';
+    document.getElementById('win-overlay').classList.remove('show');
+    document.getElementById('shelf-hint').innerHTML=d.hint;
+    document.getElementById('selected-log').innerHTML='';
+    buildFurnaceSVG(0);
+    buildFurnaceSparks(false);
+    document.getElementById('furnace-reaction').innerHTML='Chọn đúng nguyên liệu để bắt đầu phản ứng...';
+    const ps=document.getElementById('progress-steps');
+    ps.innerHTML='';
+    d.required.forEach(()=>{const dot=document.createElement('div');dot.className='step-dot';ps.appendChild(dot);});
+    const shuffled=[...d.ingredients].sort(()=>Math.random()-.5);
+    const grid=document.getElementById('ingredients-grid');
+    grid.innerHTML='';
+    shuffled.forEach(ing=>{
+      const el=document.createElement('div');el.className='ing-item';el.dataset.id=ing.id;
+      el.innerHTML=`<div class="ing-glow-ring"></div><div class="ing-check">✓</div><div class="ing-wrong-x">✕</div><div class="ing-scene">${SVGS[ing.id]||SVGS.NaCl}</div><div class="ing-formula">${ing.formula}</div><div class="ing-name">${ing.name}</div><div class="ing-state">${ing.state}</div>`;
+      el.addEventListener('click',()=>selectIng(ing,el));
+      el.addEventListener('mouseenter',()=>cur.classList.add('hover'));
+      el.addEventListener('mouseleave',()=>cur.classList.remove('hover'));
+      grid.appendChild(el);
+    });
+  }
+
+  function buildFurnaceSVG(pct){
+    const heat=Math.min(pct,1);
+    const r=Math.round(heat*255),g=Math.round((1-heat)*100);
+    const maxT=state.data?state.data.maxTemp:1600;
+    document.getElementById('furnace-svg-wrap').innerHTML=`<svg viewBox="0 0 100 100" width="100%" height="100%">
+      <defs><radialGradient id="fg" cx="50%" cy="70%"><stop offset="0%" stop-color="rgba(${r},${g},0,${.25+heat*.5})"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs>
+      <rect x="15" y="20" width="70" height="65" rx="12" fill="rgba(20,15,10,.92)" stroke="rgba(${r},${g},0,${.3+heat*.5})" stroke-width="2"/>
+      <rect x="22" y="30" width="56" height="48" rx="8" fill="url(#fg)"/>
+      <rect x="30" y="45" width="40" height="25" rx="6" fill="rgba(10,8,5,.95)" stroke="rgba(${r},${g},0,.4)" stroke-width="1.5"/>
+      ${heat>.1?`<line x1="35" y1="58" x2="65" y2="50" stroke="rgba(${r},${Math.round(g*.5)},0,${heat*.7})" stroke-width="1" stroke-dasharray="3 2"/><line x1="35" y1="63" x2="65" y2="58" stroke="rgba(${r},${Math.round(g*.4)},0,${heat*.5})" stroke-width="1" stroke-dasharray="3 2"/>` :''}
+      <rect x="38" y="8" width="24" height="16" rx="4" fill="rgba(30,25,20,.95)" stroke="rgba(100,80,60,.3)" stroke-width="1"/>
+      ${heat>.3?`<circle cx="50" cy="6" r="4" fill="rgba(150,${100+Math.round(heat*100)},50,${heat*.4})"><animate attributeName="cy" values="8;-5" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="${heat*.5};0" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="44" cy="4" r="3" fill="rgba(120,80,40,${heat*.3})"><animate attributeName="cy" values="6;-8" dur="2.2s" begin=".4s" repeatCount="indefinite"/><animate attributeName="opacity" values="${heat*.4};0" dur="2.2s" begin=".4s" repeatCount="indefinite"/></circle>`:''}
+      <rect x="20" y="78" width="60" height="12" rx="4" fill="rgba(0,0,0,.7)" stroke="rgba(0,210,255,.2)" stroke-width=".8"/>
+      <text x="50" y="87" text-anchor="middle" font-family="Orbitron" font-size="6" fill="${heat>.6?'#ff6600':heat>.3?'#ffaa00':'#00d2ff'}">${Math.round(heat*maxT)}°C</text>
+    </svg>`;
+  }
+
+  function buildFurnaceSparks(on){
+    const fp=document.getElementById('furnace-particles');fp.innerHTML='';
+    if(!on)return;
+    for(let i=0;i<8;i++){const sp=document.createElement('div');sp.className='f-spark';const x=20+Math.random()*60;sp.style.cssText=`left:${x}%;bottom:${10+Math.random()*20}%;--dx:${(Math.random()-.5)*30}px;animation-delay:${Math.random()*2}s;animation-duration:${1.2+Math.random()*.8}s`;fp.appendChild(sp);}
+  }
+
+  function selectIng(ing,el){
+    if(el.classList.contains('selected')||el.classList.contains('wrong'))return;
+    if(ing.correct&&!state.selected.includes(ing.id)){
+      state.selected.push(ing.id);
+      el.classList.add('selected','correct-flash');
+      toast('✓ '+ing.name+' — đúng rồi!','success');
+      const log=document.getElementById('selected-log');
+      const li=document.createElement('div');li.className='log-item';li.innerHTML=`<span>✓</span><span class="log-formula">${ing.formula}</span><span>${ing.name}</span>`;log.appendChild(li);
+      const pct=state.selected.length/state.data.required.length;
+      const temp=Math.round(pct*state.data.maxTemp);
+      updateTemp(temp,state.data.maxTemp);
+      buildFurnaceSVG(pct);
+      document.querySelectorAll('.step-dot').forEach((d,i)=>{if(i<state.selected.length)d.classList.add('filled');});
+      if(state.selected.length===1)document.getElementById('furnace-reaction').innerHTML=`<span class="eq">${state.data.furnaceEq}</span>Thêm nguyên liệu tiếp theo...`;
+      else if(state.selected.length===2)document.getElementById('furnace-reaction').innerHTML=`<span class="eq">${state.data.furnaceEq}</span><span class="eq gold">${state.data.furnaceNote}</span>Nguyên liệu cuối cùng...`;
+      if(pct>=.5)buildFurnaceSparks(true);
+      if(state.selected.length===state.data.required.length)setTimeout(showWin,700);
+    } else if(!ing.correct){
+      el.classList.add('wrong');
+      toast('✕ '+ing.name+' — không đúng!','error');
+      const fv=document.getElementById('furnace-visual');fv.style.animation='shake .4s ease';setTimeout(()=>fv.style.animation='',450);
+    }
+  }
+
+  function updateTemp(cur,max){
+    const pct=cur/max*100;
+    document.getElementById('temp-bar').style.width=pct+'%';
+    document.getElementById('temp-deg').textContent=cur+'°C';
+    const col=pct<35?'var(--blue)':pct<60?'var(--gold)':pct<80?'var(--orange)':'var(--red)';
+    document.getElementById('temp-deg').style.color=col;
+    document.getElementById('temp-deg').style.textShadow=`0 0 12px ${col}`;
+    document.getElementById('furnace-glow').style.background=`radial-gradient(circle at 50% 80%,rgba(${Math.round(pct*2.55)},${Math.round((100-pct)*.8)},0,${.1+pct/200}) 0%,transparent 80%)`;
+  }
+
+  function showWin(){
+    const d=state.data;
+    document.getElementById('win-h1').textContent=d.winH1;
+    document.getElementById('win-reaction').textContent=d.winReaction;
+    document.getElementById('win-msg').textContent=d.winMsg;
+    document.getElementById('win-burst').textContent=state.path==='A'?'🏗️':'🔬';
+    document.getElementById('win-overlay').classList.add('show');
+    buildFurnaceSparks(true);
+  }
+
+  /* ══════ MINIGAMES ══════ */
+  const MINIGAMES=[
+    {id:'mg1',title:'⚗ REACTION BUILDER',label:'GIAI ĐOẠN 1 / 4',build:buildMG1},
+    {id:'mg2',title:'🌡️ NHIỆT ĐỘ LÒ NUNG',label:'GIAI ĐOẠN 2 / 4',build:buildMG2},
+    {id:'mg3',title:'⚡ PHÂN LOẠI NGUYÊN LIỆU',label:'GIAI ĐOẠN 3 / 4',build:buildMG3},
+    {id:'mg4',title:'🌿 THÁCH THỨC MÔI TRƯỜNG',label:'GIAI ĐOẠN 4 / 4',build:buildMG4},
+  ];
+
+  function startMinigames(){
+    document.getElementById('win-overlay').classList.remove('show');
+    state.mgIndex=0;state.mgScores=[];
+    flashTransition(()=>{show('minigame');launchMG();});
+  }
+
+  function launchMG(){
+    const mg=MINIGAMES[state.mgIndex];
+    document.getElementById('mg-stage-label').textContent=mg.label;
+    document.getElementById('mg-title').textContent=mg.title;
+    document.getElementById('mg-progress-bar').style.width=(state.mgIndex/4*100)+'%';
+    const area=document.getElementById('mg-area');
+    area.style.opacity='0';area.style.transform='scale(.94) translateY(16px)';
+    area.innerHTML='';
+    mg.build(area);
+    requestAnimationFrame(()=>{area.style.transition='opacity .5s,transform .5s';area.style.opacity='1';area.style.transform='scale(1) translateY(0)'});
+  }
+
+  function mgNext(pts){
+    state.mgScores.push(pts);state.score+=pts;state.mgIndex++;
+    document.getElementById('mg-score').textContent=state.score+' ⭐';
+    if(state.mgIndex>=MINIGAMES.length){flashTransition(showSummary);return;}
+    setTimeout(()=>flashTransition(launchMG),600);
+  }
+
+  /* ─── MG1: Reaction Builder ─── */
+  function buildMG1(area){
+    const reaction=state.path==='A'?
+      {pieces:['CaCO₃','→','CaO','+','CO₂↑'],answer:['CaCO₃','CaO','CO₂↑'],
+       slots:[{label:'reactant',ans:'CaCO₃'},{label:'product1',ans:'CaO'},{label:'product2',ans:'CO₂↑'}],
+       extras:['SiO₂','Al₂O₃','Fe₂O₃','H₂O']}:
+      {pieces:['SiO₂','→','Na₂SiO₃','+','CO₂↑'],answer:['SiO₂','Na₂SiO₃','CO₂↑'],
+       slots:[{label:'reactant',ans:'SiO₂'},{label:'product1',ans:'Na₂SiO₃'},{label:'product2',ans:'CO₂↑'}],
+       extras:['CaCO₃','CaO','H₂O','Na₂CO₃']};
+
+    const allPieces=[...reaction.answer,...reaction.extras].sort(()=>Math.random()-.5);
+    let filled=new Array(reaction.slots.length).fill(null);
+    let pts=100;
+
+    area.innerHTML=`<div class="mg1-container">
+      <div class="mg1-instruction">Kéo và ghép đúng <strong>phương trình phản ứng</strong>:<br>Nhấp vào chất → chọn vị trí</div>
+      <div class="reaction-equation" id="mg1-eq">
+        <div class="eq-slot" data-slot="0"><span class="slot-placeholder">CHẤT THAM GIA</span></div>
+        <div class="eq-arrow" style="font-size:1.5rem;color:var(--blue)">→</div>
+        <div class="eq-slot" data-slot="1"><span class="slot-placeholder">SẢN PHẨM 1</span></div>
+        <div class="eq-operator">+</div>
+        <div class="eq-slot" data-slot="2"><span class="slot-placeholder">SẢN PHẨM 2</span></div>
+      </div>
+      <div class="mg1-pieces" id="mg1-pieces"></div>
+      <div class="mg1-feedback" id="mg1-fb">Chọn một chất rồi chọn ô để đặt vào</div>
+    </div>`;
+
+    let selected=null;
+    const piecesEl=area.querySelector('#mg1-pieces');
+    allPieces.forEach(p=>{
+      const el=document.createElement('div');el.className='chem-piece';el.textContent=p;el.dataset.val=p;
+      el.addEventListener('click',()=>{
+        if(el.classList.contains('used'))return;
+        document.querySelectorAll('.chem-piece').forEach(e=>e.style.boxShadow='');
+        selected=p;el.style.boxShadow='0 0 0 2px var(--gold),0 0 25px var(--gold-glow)';
+        area.querySelector('#mg1-fb').textContent='✓ Đã chọn: '+p+' — Nhấp vào ô để điền';
+        area.querySelector('#mg1-fb').style.color='var(--gold)';
+      });
+      piecesEl.appendChild(el);
+    });
+
+    area.querySelectorAll('.eq-slot').forEach(slot=>{
+      slot.addEventListener('click',()=>{
+        if(!selected){area.querySelector('#mg1-fb').textContent='⚠ Hãy chọn chất trước!';return;}
+        const si=parseInt(slot.dataset.slot);
+        const correct=reaction.slots[si].ans;
+        if(selected===correct){
+          slot.classList.add('filled');slot.innerHTML=`<span class="slot-formula">${selected}</span>`;
+          filled[si]=selected;
+          document.querySelectorAll('.chem-piece').forEach(e=>{if(e.dataset.val===selected){e.classList.add('used');}});
+          selected=null;document.querySelectorAll('.chem-piece').forEach(e=>e.style.boxShadow='');
+          area.querySelector('#mg1-fb').textContent='✅ Đúng! Tiếp tục điền...';area.querySelector('#mg1-fb').style.color='var(--green)';
+          if(filled.every(f=>f)){
+            area.querySelector('#mg1-fb').innerHTML='🎉 <strong style="color:var(--gold)">HOÀN HẢO! Phương trình đúng!</strong>';
+            setTimeout(()=>mgNext(pts),1400);
+          }
+        } else {
+          pts=Math.max(pts-15,0);
+          const oldPiece=document.querySelector(`.chem-piece[data-val="${selected}"]`);
+          if(oldPiece){oldPiece.classList.add('wrong-shake');setTimeout(()=>oldPiece.classList.remove('wrong-shake'),380);}
+          area.querySelector('#mg1-fb').textContent='❌ Không đúng! -15 điểm. Thử lại.';area.querySelector('#mg1-fb').style.color='#ff6060';
+          selected=null;document.querySelectorAll('.chem-piece').forEach(e=>e.style.boxShadow='');
+        }
+      });
+    });
+  }
+
+  /* ─── MG2: Temperature Challenge ─── */
+  function buildMG2(area){
+    const d=state.data;const target=d.targetTemp;const label=d.targetLabel;
+    let locked=false;
+
+    area.innerHTML=`<div class="mg2-container">
+      <div class="mg2-target-label">Điều chỉnh nhiệt độ lò đến đúng <strong>${label}</strong></div>
+      <div class="mg2-furnace-display" id="mg2-furnace">
+        <div class="mg2-furnace-bg" id="mg2-bg"></div>
+        <div class="mg2-furnace-icon" id="mg2-icon">🏭</div>
+        <div class="mg2-temp-display" id="mg2-temp" style="color:var(--blue)">0°C</div>
+        <div class="mg4-co2-bar"><div class="mg4-co2-fill" id="mg2-heat-bar" style="height:0%"></div></div>
+        <div class="mg4-co2-label">NHIỆT</div>
+      </div>
+      <div class="mg2-slider-wrap">
+        <input type="range" class="mg2-slider" id="mg2-slider" min="0" max="${state.path==='A'?2000:1800}" value="0">
+        <div class="mg2-zone">
+          <span class="mg2-zone-label">0°C LẠNH</span>
+          <span class="mg2-zone-label">900°C</span>
+          <span class="mg2-zone-label">${state.path==='A'?'2000°C NÓNG':'1800°C NÓNG'}</span>
+        </div>
+      </div>
+      <button class="mg2-confirm-btn" id="mg2-confirm" onclick="App._mg2Confirm()">🔥 KÍCH HOẠT LÒ NUNG</button>
+      <div class="mg1-feedback" id="mg2-fb" style="margin-top:-8px">Kéo thanh trượt để chọn nhiệt độ</div>
+    </div>`;
+
+    const slider=area.querySelector('#mg2-slider');
+    const tempD=area.querySelector('#mg2-temp');
+    const furnaceBg=area.querySelector('#mg2-bg');
+    const heatBar=area.querySelector('#mg2-heat-bar');
+    const icon=area.querySelector('#mg2-icon');
+    const maxSlider=parseInt(slider.max);
+
+    slider.addEventListener('input',()=>{
+      if(locked)return;
+      const v=parseInt(slider.value);const pct=v/maxSlider;
+      const r=Math.round(pct*255),g=Math.round((1-pct)*120);
+      const col=pct<.3?'var(--blue)':pct<.55?'var(--gold)':pct<.75?'var(--orange)':'var(--red)';
+      tempD.textContent=v+'°C';tempD.style.color=col;
+      furnaceBg.style.background=`radial-gradient(circle at 50% 70%,rgba(${r},${g},0,${.15+pct*.55}),transparent)`;
+      heatBar.style.height=(pct*100)+'%';
+      icon.style.fontSize=(4.5+pct*1.5)+'rem';
+      icon.style.filter=`drop-shadow(0 0 ${Math.round(pct*30)}px rgba(${r},${g},0,.7)) brightness(${1+pct*.4})`;
+    });
+
+    App._mg2Confirm=()=>{
+      if(locked)return;locked=true;
+      const v=parseInt(slider.value);
+      const diff=Math.abs(v-target);
+      const pct=diff/(target*0.15);
+      let pts=0,msg='';
+      if(diff<=target*0.03){pts=100;msg='🎯 CHÍNH XÁC TUYỆT VỜI! +100 điểm';}
+      else if(diff<=target*0.08){pts=75;msg='✅ RẤT GẦN! +75 điểm';}
+      else if(diff<=target*0.15){pts=50;msg='👍 Khá tốt +50 điểm';}
+      else{pts=20;msg='❌ Quá xa. Cần đạt ~'+target+'°C. +20 điểm';}
+      area.querySelector('#mg2-fb').innerHTML=`<span style="color:var(--gold)">${msg}</span>`;
+      toast(msg,'success',2000);
+      setTimeout(()=>mgNext(pts),1600);
+    };
+  }
+
+  /* ─── MG3: Ingredient Sorting ─── */
+  function buildMG3(area){
+    const allItems=[
+      {formula:'CaCO₃',name:'Đá vôi',cement:true,glass:true},
+      {formula:'SiO₂',name:'Cát trắng',cement:false,glass:true},
+      {formula:'Na₂CO₃',name:'Xô đa',cement:false,glass:true},
+      {formula:'Al₂Si₂O₇',name:'Đất sét',cement:true,glass:false},
+      {formula:'Fe₂O₃',name:'Quặng sắt',cement:true,glass:false},
+      {formula:'H₂O',name:'Nước',cement:false,glass:false},
+      {formula:'NaCl',name:'Muối ăn',cement:false,glass:false},
+    ];
+    let score=0,correct=0,total=0,timerVal=45,timerInt;
+    let pendingCard=null;
+
+    area.innerHTML=`<div class="mg3-container">
+      <div class="mg3-stats">
+        <div class="mg3-stat"><div class="mg3-stat-val" id="mg3-score">0</div><div class="mg3-stat-label">ĐIỂM</div></div>
+        <div class="mg3-timer" id="mg3-timer">45</div>
+        <div class="mg3-stat"><div class="mg3-stat-val" id="mg3-correct">0/${allItems.filter(i=>i.cement||i.glass).length}</div><div class="mg3-stat-label">ĐÚNG</div></div>
+      </div>
+      <div class="mg3-zones">
+        <div class="mg3-zone" id="zone-cement" data-zone="cement">
+          <div class="mg3-zone-icon">🏗️</div>
+          <div class="mg3-zone-title">XI MĂNG</div>
+          <div style="font-size:.68rem;color:var(--text3)">CaCO₃ · Đất sét · Fe₂O₃</div>
+          <div class="mg3-zone-accepted" id="acc-cement"></div>
+        </div>
+        <div class="mg3-zone" id="zone-glass" data-zone="glass">
+          <div class="mg3-zone-icon">🔬</div>
+          <div class="mg3-zone-title">THỦY TINH</div>
+          <div style="font-size:.68rem;color:var(--text3)">SiO₂ · Na₂CO₃ · CaCO₃</div>
+          <div class="mg3-zone-accepted" id="acc-glass"></div>
+        </div>
+      </div>
+      <div class="mg3-card-area" id="mg3-cards"></div>
+      <div class="mg1-feedback" id="mg3-fb">Nhấp thẻ → rồi nhấp vùng để phân loại</div>
+    </div>`;
+
+    const cardsArea=area.querySelector('#mg3-cards');
+    const shuffled=[...allItems].sort(()=>Math.random()-.5);
+    shuffled.forEach(item=>{
+      const el=document.createElement('div');el.className='mg3-card';
+      el.innerHTML=`<div class="mg3-card-formula">${item.formula}</div><div class="mg3-card-name">${item.name}</div>`;
+      el.dataset.cement=item.cement;el.dataset.glass=item.glass;
+      el.addEventListener('click',()=>{
+        document.querySelectorAll('.mg3-card').forEach(c=>{if(!c.classList.contains('sorted'))c.style.boxShadow='';});
+        pendingCard=el;el.style.boxShadow='0 0 0 2px var(--gold),0 0 22px var(--gold-glow)';
+        area.querySelector('#mg3-fb').textContent='→ Chọn vùng để thả: '+item.name;
+        area.querySelector('#mg3-fb').style.color='var(--gold)';
+      });
+      cardsArea.appendChild(el);
+    });
+
+    document.querySelectorAll('.mg3-zone').forEach(zone=>{
+      zone.addEventListener('click',()=>{
+        if(!pendingCard)return;
+        const zoneType=zone.dataset.zone;
+        const isCement=pendingCard.dataset.cement==='true';
+        const isGlass=pendingCard.dataset.glass==='true';
+        const correct_here=(zoneType==='cement'&&isCement)||(zoneType==='glass'&&isGlass);
+        const isNone=!isCement&&!isGlass;
+        total++;
+        if(correct_here){
+          score+=15;correct++;
+          const acc=area.querySelector('#acc-'+zoneType);
+          const tag=document.createElement('div');tag.className='mg3-tag';tag.textContent=pendingCard.querySelector('.mg3-card-formula').textContent;acc.appendChild(tag);
+          toast('✓ Đúng! +15','success',1000);
+        } else if(isNone){
+          score+=5;toast('ℹ️ Chất này không dùng cho cả hai','info',1200);
+        } else {
+          score=Math.max(score-5,0);toast('✗ Sai vùng! -5','error',1000);
+        }
+        pendingCard.classList.add('sorted');pendingCard.style.boxShadow='';pendingCard=null;
+        area.querySelector('#mg3-score').textContent=score;
+        area.querySelector('#mg3-correct').textContent=correct+'/'+shuffled.filter(i=>i.cement||i.glass).length;
+        area.querySelector('#mg3-fb').textContent='Tiếp tục chọn thẻ...';area.querySelector('#mg3-fb').style.color='var(--text3)';
+        if(total>=shuffled.length){clearInterval(timerInt);setTimeout(()=>mgNext(Math.min(score,100)),1000);}
+      });
+    });
+
+    timerInt=setInterval(()=>{
+      timerVal--;area.querySelector('#mg3-timer').textContent=timerVal;
+      if(timerVal<=10)area.querySelector('#mg3-timer').style.color='var(--red)';
+      if(timerVal<=0){clearInterval(timerInt);mgNext(Math.min(score,100));}
+    },1000);
+  }
+
+  /* ─── MG4: Environmental Challenge ─── */
+  function buildMG4(area){
+    const solutions=[
+      {icon:'🔌',name:'LỌC BỤI TĨNH ĐIỆN',desc:'Giảm bụi mịn PM2.5 từ ống khói nhà máy xi măng',correct:true},
+      {icon:'♻️',name:'TÁI CHẾ THỦY TINH',desc:'Giảm 30% năng lượng, giảm CO₂ đáng kể',correct:true},
+      {icon:'🌱',name:'THU HỒI CO₂',desc:'Công nghệ CCS bắt giữ CO₂ từ lò nung',correct:true},
+      {icon:'⚡',name:'NĂNG LƯỢNG MẶT TRỜI',desc:'Cấp điện tái tạo cho nhà máy sản xuất',correct:true},
+      {icon:'🔥',name:'TĂNG NHIỆT LÒ',desc:'Nung nhiệt độ cao hơn để nhanh hơn',correct:false},
+      {icon:'💧',name:'XẢ THẢI RA SÔNG',desc:'Đổ chất thải lỏng ra nguồn nước tự nhiên',correct:false},
+      {icon:'🏭',name:'XÂY THÊM NHÀ MÁY',desc:'Tăng sản lượng bằng cách mở rộng không kiểm soát',correct:false},
+    ];
+    let selected=[];let co2Level=100;let pts=0;
+
+    area.innerHTML=`<div class="mg4-container">
+      <div class="mg4-env-display" id="mg4-env">
+        <div class="mg4-sky" id="mg4-sky"></div>
+        <div class="mg4-ground"></div>
+        <div class="mg4-factory" id="mg4-factory">
+          <div class="mg4-chimney" style="height:60px">
+            <div class="mg4-smoke" id="smoke1"><div class="mg4-smoke-circle" style="width:20px;height:20px;background:rgba(100,100,80,.7);left:50%;transform:translateX(-50%);animation-delay:0s"></div><div class="mg4-smoke-circle" style="width:16px;height:16px;background:rgba(80,80,60,.5);left:40%;animation-delay:.8s"></div></div>
+          </div>
+          <div class="mg4-chimney" style="height:80px">
+            <div class="mg4-smoke" id="smoke2"><div class="mg4-smoke-circle" style="width:22px;height:22px;background:rgba(120,120,90,.8);left:50%;transform:translateX(-50%)"></div><div class="mg4-smoke-circle" style="width:18px;height:18px;background:rgba(90,90,70,.6);left:45%;animation-delay:1.2s"></div></div>
+          </div>
+          <div class="mg4-chimney" style="height:50px">
+            <div class="mg4-smoke" id="smoke3"><div class="mg4-smoke-circle" style="width:14px;height:14px;background:rgba(90,90,70,.6);left:50%;transform:translateX(-50%);animation-delay:.4s"></div></div>
+          </div>
+        </div>
+        <div class="mg4-co2-bar" id="mg4-co2-bar-outer"><div class="mg4-co2-fill" id="mg4-co2-fill" style="height:100%"></div></div>
+        <div class="mg4-co2-label">CO₂</div>
+      </div>
+      <div class="mg4-progress-label" id="mg4-prog">Chọn <strong>4 giải pháp đúng</strong> để làm sạch môi trường</div>
+      <div class="mg4-solutions" id="mg4-sols"></div>
+    </div>`;
+
+    const solsArea=area.querySelector('#mg4-sols');
+    solutions.sort(()=>Math.random()-.5).forEach(sol=>{
+      const el=document.createElement('div');el.className='mg4-solution';
+      el.innerHTML=`<div class="mg4-sol-icon">${sol.icon}</div><div class="mg4-sol-name">${sol.name}</div><div class="mg4-sol-desc">${sol.desc}</div><div class="mg4-sol-check">✓</div>`;
+      el.addEventListener('click',()=>{
+        if(el.classList.contains('selected')||el.classList.contains('wrong-choice'))return;
+        if(sol.correct){
+          el.classList.add('selected');selected.push(sol);
+          co2Level=Math.max(co2Level-20,0);pts+=25;
+          area.querySelector('#mg4-co2-fill').style.height=co2Level+'%';
+          if(co2Level<=30){area.querySelector('#mg4-sky').classList.add('clean');}
+          // Reduce smoke
+          if(selected.length>=2){['smoke1','smoke2','smoke3'].forEach(id=>{const s=area.querySelector('#'+id);if(s)s.style.opacity=Math.max(0,1-(selected.length*.25))+'';});}
+          toast(sol.name+' ✓ Môi trường cải thiện!','success',1500);
+          area.querySelector('#mg4-prog').innerHTML=`Đã chọn <strong style="color:var(--green)">${selected.length}/4</strong> giải pháp đúng — CO₂: ${co2Level}%`;
+          if(selected.length>=4){setTimeout(()=>mgNext(pts),1200);}
+        } else {
+          el.classList.add('wrong-choice');pts=Math.max(pts-10,0);
+          toast('❌ '+sol.name+' — Gây hại môi trường!','error',2000);
+        }
+      });
+      solsArea.appendChild(el);
+    });
+  }
+
+  /* ══════ SUMMARY ══════ */
+  function showSummary(){
+    const totalScore=state.score;
+    document.getElementById('sum-score-row').innerHTML=`
+      <div class="sum-score-item"><div class="sum-score-num">${totalScore}</div><div class="sum-score-lbl">TỔNG ĐIỂM</div></div>
+      <div class="sum-score-item"><div class="sum-score-num">${state.mgScores.length}</div><div class="sum-score-lbl">THỬ THÁCH</div></div>
+      <div class="sum-score-item"><div class="sum-score-num">${totalScore>=320?'S':totalScore>=240?'A':totalScore>=160?'B':'C'}</div><div class="sum-score-lbl">XẾP LOẠI</div></div>`;
+    const grid=document.getElementById('sum-grid');
+    grid.innerHTML='';
+    KNOWLEDGE.forEach((k,i)=>{
+      const c=document.createElement('div');c.className='sum-card';c.style.animationDelay=(i*.07)+'s';
+      c.innerHTML=`<div class="sum-card-icon">${k.icon}</div><div class="sum-card-title">${k.title}</div><div class="sum-card-body">${k.body}</div>`;
+      grid.appendChild(c);
+    });
+    show('summary');
+  }
+
+  function restart(){flashTransition(()=>show('intro'));}
+
+  return{startIntro,skipVideo,pickPath,goResult,startMinigames,_mg2Confirm:null,restart};
+})();
+</script>
+</body>
+</html>
